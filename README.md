@@ -5,19 +5,19 @@ A reusable workflow specification for shipping real software with **two AI agent
 > [!TIP]
 > ### Quick Start (60 Seconds)
 > - **Start your own project:** click **Use this template** at the top of this repo (or **Fork**) to copy the skeleton into a fresh repository.
-> - **Read the guide:** [Section 1](#1-how-the-xavi-gemini--iniesta-freebuff--claude-code-duo-works) through [Section 5](#5-seamless-recovery-if-any-chat-hits-limits-compacts-or-gets-deleted) explain the roles, the loop, and the memory system.
-> - **Copy the files:** take the four blank starter files from [`templates/`](templates/) into `C:\Projects\<project-name>\`, or study the fully worked [`examples/localpulse/`](examples/localpulse/) sample first. Then paste the [Starter Prompt](#11-copy-pasteable-starter-prompt-for-any-brand-new-xavi-chat) into a brand-new Xavi chat.
+> - **Read the guide:** [Section 1](#1-how-the-xavi-gemini--iniesta-freebuff--claude-code-duo-works) through [Section 6](#6-seamless-recovery-if-any-chat-hits-limits-compacts-or-gets-deleted) explain the roles, the loop, the memory system, and recovery. Starting from an existing codebase instead? Read [Section 3](#3-brownfield-scout-mode-onboarding-an-existing-or-legacy-repository) first.
+> - **Copy the files:** take the four blank starter files from [`templates/`](templates/) into `C:\Projects\<project-name>\`, or study the fully worked [`examples/localpulse/`](examples/localpulse/) sample first. Then paste a [starter prompt](#12-copy-pasteable-starter-prompts-for-any-brand-new-xavi-chat) into a brand-new Xavi chat — greenfield or brownfield.
 
 **What is inside**
 
 | Path | Purpose |
 | --- | --- |
-| `README.md` | The complete playbook (Sections 1–11). |
+| `README.md` | The complete playbook (Sections 1–12). |
 | `templates/` | Blank-slate `ARCHITECTHANDOFF.md`, `HANDOFF.md`, `STATUS.md`, `PRD.md` ready for Pass 0. |
 | `examples/localpulse/` | A complete, fictional worked example of the same four files. |
 | `LICENSE` | MIT. |
 
-> **Note on the sample project:** everything named `localpulse`, its ports, and its contents in Section 6 are illustrative mock examples only. Do not carry the sample project's domain or topic into a real build unless you explicitly want that project.
+> **Note on the sample project:** everything named `localpulse`, its ports, and its contents in Section 7 are illustrative mock examples only. Do not carry the sample project's domain or topic into a real build unless you explicitly want that project.
 
 ---
 
@@ -42,7 +42,7 @@ Complex AI-assisted builds break down when a single model acts as architect, cod
 **The User (Product Owner & Human-in-the-Loop)**
 
 - Prompts Xavi with plain-English requirements and candidate skills.
-- Copies Section 3 (**Prompt for Freebuff**) from Xavi into Iniesta, then pastes Iniesta's verbatim verification output back to Xavi.
+- Copies Section 4 (**Prompt for Freebuff**) from Xavi into Iniesta, then pastes Iniesta's verbatim verification output back to Xavi.
 
 ### 1.2 End-to-End Execution Loop
 
@@ -98,7 +98,33 @@ If you are cloning this playbook for the first time and do not have a skill list
 
 ---
 
-## 3. Xavi's Mandatory 4-Section Response Format
+## 3. Brownfield Scout Mode: Onboarding an Existing or Legacy Repository
+
+When modernizing or adding features to an existing codebase instead of starting from a blank folder, **do not run Pre-Pass 0** and do not guess the repo's conventions. Instead, run a two-step discovery loop so Iniesta scouts the codebase first and Xavi builds the four `.md` memory files from verified facts on disk.
+
+### 3.1 The Discovery Loop
+
+| Step | Who acts | Mode | Output |
+| --- | --- | --- | --- |
+| 1. **Pass 0-Scout (Recon)** | Xavi → Iniesta | 100% read-only (zero edits, zero installs) | Iniesta inspects the repo and answers Xavi's 7-Point Legacy Repo Scout Questionnaire with verbatim terminal output. |
+| 2. **Pass 0-Adopt (Memory Lock)** | Xavi → Iniesta | Docs + skills only | Xavi audits the scout report, installs the needed skills into `.agents/skills/`, and writes `ARCHITECTHANDOFF.md`, `HANDOFF.md`, `STATUS.md`, and `PRD.md` grounded in the real codebase. |
+| 3. **Pass 1+ (Feature / Upgrade)** | Xavi → Iniesta | Rolling-wave passes | Normal vertical-slice passes, starting with characterization tests around legacy behavior before refactoring risky modules. |
+
+### 3.2 Xavi's 7-Point Legacy Repo Scout Questionnaire
+
+During Pass 0-Scout, Xavi instructs Iniesta to answer these seven questions strictly from disk evidence — never guessing or summarizing:
+
+1. **Repo & Git state:** `pwd`, active branch, `git status --short`, last 10 commits (`git log -n 10 --oneline`), line-ending config (`core.autocrlf`, `core.eol`), and any existing `AGENTS.md`, `CLAUDE.md`, or `.agents/skills/`.
+2. **Stack, versions & lockfile:** exact language/framework versions, runtime versions (`node -v`, `python --version`, and so on), and which lockfile is committed (`package-lock.json`, `pnpm-lock.yaml`, `requirements.txt`, and so on) — preserving the repo's existing package manager unless explicitly asked to migrate.
+3. **Directory map & entry points:** top-level folder structure (two to three levels deep), main entry points (routes, pages, API handlers, CLI commands, background workers), and any hardcoded ports.
+4. **Data layer & external boundaries:** databases, local state / JSON / SQLite files, `.env.example` variable names (names only — never print real secret values), external APIs, and subprocess calls.
+5. **House conventions & existing guards:** existing auth/middleware checks, logging/error wrappers, styling system (CSS variables, Tailwind, CSS modules), and test runner configuration.
+6. **Baseline gate health (before touching anything):** verbatim pass/fail output of the existing test, typecheck, lint, and build scripts — recording pre-existing failures in `STATUS.md` so you know what was already broken before Pass 1 starts.
+7. **Hotspots & dead weight:** outdated dependencies, missing test coverage on core flows, or clusters of stale unfinished-work comments scattered through the source.
+
+---
+
+## 4. Xavi's Mandatory 4-Section Response Format
 
 Whenever Xavi is actively directing a build pass, every response follows this exact four-section structure.
 
@@ -110,7 +136,7 @@ Whenever Xavi is actively directing a build pass, every response follows this ex
 ### 2. Manual TO-DOs
 
 - **Purpose:** lists the exact physical steps the user needs to perform on their computer right now.
-- **Format:** a short action checklist (for example: stopping an old local server with `Ctrl+C`, opening `C:\Projects\<project-name>` in Freebuff, pasting Section 3 into Iniesta, or checking a local URL once a pass finishes).
+- **Format:** a short action checklist (for example: stopping an old local server with `Ctrl+C`, opening `C:\Projects\<project-name>` in Freebuff, pasting the **Prompt for Freebuff** block into Iniesta, or checking a local URL once a pass finishes).
 
 ### 3. Prompt for Freebuff
 
@@ -133,7 +159,7 @@ Whenever Xavi is actively directing a build pass, every response follows this ex
 
 ---
 
-## 4. The 4 Foundational Markdown Files (Anti-Amnesia Memory System)
+## 5. The 4 Foundational Markdown Files (Anti-Amnesia Memory System)
 
 Every project keeps four living Markdown files at `C:\Projects\<project-name>\`. Iniesta updates them at the end of every pass so **zero project state lives exclusively inside chat history**.
 
@@ -144,7 +170,7 @@ Every project keeps four living Markdown files at `C:\Projects\<project-name>\`.
 
 ---
 
-## 5. Seamless Recovery If Any Chat Hits Limits, Compacts, or Gets Deleted
+## 6. Seamless Recovery If Any Chat Hits Limits, Compacts, or Gets Deleted
 
 Because all architectural decisions, rules, and gate proofs are saved to those four `.md` files on disk after every pass, losing a chat thread never loses progress.
 
@@ -157,11 +183,11 @@ Because all architectural decisions, rules, and gate proofs are saved to those f
 **If Iniesta (Freebuff / Claude Code session) hits limits, compacts, or gets wiped:**
 
 1. Open a fresh terminal session inside `C:\Projects\<project-name>`.
-2. Paste Xavi's Section 3 (**Prompt for Freebuff**). Because its mandatory first step forces Iniesta to read `HANDOFF.md`, `ARCHITECTHANDOFF.md`, `STATUS.md`, `PRD.md`, and `AGENTS.md` (if present) in full before touching any file, it resumes with full environment rules and pass context immediately.
+2. Paste Xavi's Section 4 (**Prompt for Freebuff**). Because its mandatory first step forces Iniesta to read `HANDOFF.md`, `ARCHITECTHANDOFF.md`, `STATUS.md`, `PRD.md`, and `AGENTS.md` (if present) in full before touching any file, it resumes with full environment rules and pass context immediately.
 
 ---
 
-## 6. Complete Mock Samples of the 4 .md Files
+## 7. Complete Mock Samples of the 4 .md Files
 
 > [!IMPORTANT]
 > **Illustrative sample only.** Everything inside the four files below belongs to a fictional sample project named `localpulse` (`C:\Projects\localpulse` — a local-first Windows port and localhost exposure monitor). Do **not** use `localpulse`, its port-monitoring features, or its rules as the active project in future chats. Use them strictly as a structural reference showing the exact depth, sections, tables, and formatting Iniesta must produce during Pass 0 of a real project.
@@ -175,7 +201,7 @@ Because all architectural decisions, rules, and gate proofs are saved to those f
 
 ---
 
-## 7. Built-In Engineering Guardrails
+## 8. Built-In Engineering Guardrails
 
 These rules are baked into every project so builds stay fast, clean, and reliable on Windows 11.
 
@@ -190,14 +216,14 @@ These rules are baked into every project so builds stay fast, clean, and reliabl
 
 ---
 
-## 8. Agile-Lean Change Management (Small, Medium & Big Pivots)
+## 9. Agile-Lean Change Management (Small, Medium & Big Pivots)
 
 Instead of heavyweight Scrum ceremonies (sprints, story points, standups) or rigid waterfall plans, this playbook uses **Agile-Lean Iterative Passes** (Rolling-Wave Roadmap + Kanban Flow), giving you full flexibility to change direction at any phase without breaking AI memory.
 
 - **Rolling-Wave Roadmap — only the active pass is locked.** Future passes in `STATUS.md` are living backlog items. After testing any completed pass in your browser or terminal, you can reorder, split, merge, or drop upcoming passes freely.
 - **Vertical slices every pass.** Every pass ships a working, end-to-end vertical slice (backend + UI + tests on its own sequential port) so you can steer the product based on real usage rather than upfront guesses.
 
-### 8.1 The 3 Clear Lanes for Scope Changes at Any Phase
+### 9.1 The 3 Clear Lanes for Scope Changes at Any Phase
 
 1. **Small change / bug fix — Pass X.1 decimal patch.** For UI glitches, copy tweaks, or edge cases. Never overwrite an already-`COMPLETE` pass in `STATUS.md`; append Pass X.1 on the next unused sequential port (`300X`), write a failing reproduction test first, update the `.md` files, and run all gates.
 2. **Medium change / new feature — Pass N+1 expansion pass.** For adding a brand-new tab, CLI command, or workflow mid-project. Xavi updates `PRD.md` and `ARCHITECTHANDOFF.md` first so schemas stay aligned, then appends Pass N+1 to `STATUS.md`.
@@ -205,7 +231,7 @@ Instead of heavyweight Scrum ceremonies (sprints, story points, standups) or rig
 
 ---
 
-## 9. Scaling Beyond 6 Passes (Advanced Engineering Hardening)
+## 10. Scaling Beyond 6 Passes (Advanced Engineering Hardening)
 
 For large, 8–15 pass production builds, add these four enterprise-grade safeguards on top of the core workflow.
 
@@ -216,18 +242,20 @@ For large, 8–15 pass production builds, add these four enterprise-grade safegu
 
 ---
 
-## 10. Publishing This Playbook as a GitHub Template Repo
+## 11. Publishing This Playbook as a GitHub Template Repo
 
 When turning this playbook into a public GitHub repository so aspiring developers can click **Use this template**:
 
-- **`README.md` (root):** keep Sections 1–5, Section 7 (Built-In Engineering Guardrails), Section 8 (Agile-Lean Change Management), and Section 11 (Starter Prompt) on the front page so visitors can read the entire guide in four minutes.
+- **`README.md` (root):** keep Sections 1–6, Section 8 (Built-In Engineering Guardrails), Section 9 (Agile-Lean Change Management), and Section 12 (Starter Prompts) on the front page so visitors can read the entire guide in four minutes.
 - **`templates/`:** store clean, blank-slate starter files (`ARCHITECTHANDOFF.md`, `HANDOFF.md`, `STATUS.md`, `PRD.md`, and a `.gitattributes`) ready to drop into any new project.
 - **`examples/localpulse/`:** keep the four `localpulse` mock files in a separate `examples/` folder so beginners do not confuse the sample project with their own app.
 - **`LICENSE` and template toggle:** add an MIT License and enable **Template repository** under *Settings → General* on GitHub.
 
 ---
 
-## 11. Copy-Pasteable Starter Prompt for Any Brand-New Xavi Chat
+## 12. Copy-Pasteable Starter Prompts for Any Brand-New Xavi Chat
+
+### 12.1 Starter Prompt for a Brand-New Project (Greenfield — Pre-Pass 0)
 
 Whenever you open a brand-new Gemini thread to start a new app, paste this playbook along with:
 
@@ -248,6 +276,36 @@ Start with Pre-Pass 0: select the complete skill bundle for the entire project u
 (`1. Plain-English Summary`, `2. Manual TO-DOs`, `3. Prompt for Freebuff`,
 `4. Next Step Instructions`) so Iniesta can create `C:\Projects\<new-project-name>`,
 configure Git LF, and install all chosen skills in one batch via PowerShell.
+```
+
+### 12.2 Starter Prompt for an Existing / Legacy Project (Brownfield — Pass 0-Scout)
+
+Whenever you want to onboard an existing repository, paste this playbook along with:
+
+```text
+You are Xavi (Lead Software Architect) and I am working with Iniesta (Freebuff, Windows 11
+Terminal Executor) using the Xavi + Iniesta Playbook above—but this is an EXISTING
+repository, not a blank project.
+
+Here is the existing project I want to update:
+- Project folder: C:\Projects\<existing-project-name>
+- What the app currently does: <1–2 sentences on what this old project is>
+- What I want to add or upgrade: <describe your new features, bug fixes, or modernization goals>
+
+Here is my list of available skills:
+<paste your skill list>
+
+Start with Pass 0-Scout (Read-Only Reconnaissance):
+1. Do NOT ask Iniesta to modify any files, install packages, or create `.md` files yet.
+2. Output the mandatory 4-section response (`1. Plain-English Summary`, `2. Manual TO-DOs`,
+   `3. Prompt for Freebuff`, `4. Next Step Instructions`) instructing Iniesta to run a strictly
+   read-only inspection of `C:\Projects\<existing-project-name>` and answer the 7-Point Legacy
+   Repo Scout Questionnaire (Git state, stack/lockfile, directory tree & entry points, data/env
+   boundaries, house patterns, baseline test/lint/build health, and risk hotspots) with verbatim
+   terminal output.
+3. Once I paste Iniesta's scout report back to you, you will design `Pass 0-Adopt` to install the
+   right skill bundle and generate `ARCHITECTHANDOFF.md`, `HANDOFF.md`, `STATUS.md`, and
+   `PRD.md` tailored to this codebase.
 ```
 
 ---
