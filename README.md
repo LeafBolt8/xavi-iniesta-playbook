@@ -122,6 +122,13 @@ During Pass 0-Scout, Xavi instructs Iniesta to answer these seven questions stri
 6. **Baseline gate health (before touching anything):** verbatim pass/fail output of the existing test, typecheck, lint, and build scripts — recording pre-existing failures in `STATUS.md` so you know what was already broken before Pass 1 starts.
 7. **Hotspots & dead weight:** outdated dependencies, missing test coverage on core flows, or clusters of stale unfinished-work comments scattered through the source.
 
+### 3.3 Pass 0-Adopt Rules: Partial Skills & Existing Markdown Files
+
+When transitioning from Pass 0-Scout to Pass 0-Adopt, Xavi computes a strict delta so nothing on disk is blindly overwritten or duplicated:
+
+- **Partial skills (delta install).** Subtract any already-installed folders found in `.agents/skills/` and `.claude/skills/` from the full project skill bundle, instruct Iniesta to install only the missing skills (`--copy`), and record the complete merged inventory (pre-existing + newly added) in Section A.3 of `ARCHITECTHANDOFF.md`.
+- **Existing `.md` files (migrate, format & preserve).** Never overwrite or alter `AGENTS.md` or `README.md`. If any of the four canonical `.md` files (`ARCHITECTHANDOFF.md`, `HANDOFF.md`, `STATUS.md`, `PRD.md`) already exist — or if an existing `.md` file serves the same purpose under a different name (for example `SPEC.md`, `ROADMAP.md`, `NOTES.md`, `CLAUDE.md`) — read its full contents first, migrate and normalize it into our canonical 4-file structure while preserving all existing historical facts, completed pass logs, and architectural decisions, and create only the missing files.
+
 ---
 
 ## 4. Xavi's Mandatory 4-Section Response Format
